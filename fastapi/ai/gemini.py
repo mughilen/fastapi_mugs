@@ -3,6 +3,7 @@ import json
 from ai.base import AIPlatform
 import google.generativeai as genai
 import logging
+from google.generativeai.types import GenerationConfig
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -10,31 +11,25 @@ logging.basicConfig(level=logging.INFO)
 
 class Gemini(AIPlatform):
     def __init__(self, api_key: str, system_prompt: str = None):
-        """
-        Initializes the Gemini AI Platform with API key and optional system prompt.
-        """
+
         self.api_key = api_key
         self.system_prompt = system_prompt
         genai.configure(api_key=self.api_key)
-        self.model = genai.GenerativeModel("gemini-2.5-flash-preview-05-20")
+        self.generation_config = GenerationConfig(
+            max_output_tokens=8192,
+        )
+        self.model = genai.GenerativeModel("gemini-1.5-pro-latest",
+                                           generation_config=self.generation_config
+                                           )
 
     def chat(self, prompt: str, dataset_path: str = None) -> str:
-        """
-        Sends a prompt to the Gemini model and returns the response.
 
-        Args:
-            prompt: The user-specific prompt text.
-            dataset_path: Optional path to a JSON file containing the dataset.
-
-        Returns:
-            The AI's response as a string.
-        """
         full_prompt = prompt
 
         if self.system_prompt:
             full_prompt = f"{self.system_prompt}\n\n{full_prompt}"
 
-        # If a dataset path is provided, load the data and add it to the prompt.
+
         if dataset_path:
             try:
                 with open(dataset_path, 'r', encoding='utf-8') as f:
@@ -56,6 +51,11 @@ class Gemini(AIPlatform):
                 return "Error: An unexpected error occurred while processing the dataset."
 
         try:
+
+            print("----------- FINAL PROMPT SENT TO GEMINI -----------")
+            print(full_prompt)
+            print("-------------------------------------------------")
+            # -----------------------------------------------------
             logging.info("Sending request to Gemini API...")
             response = self.model.generate_content(full_prompt)
             logging.info("Received response from Gemini API.")
