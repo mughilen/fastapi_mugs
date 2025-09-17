@@ -23,21 +23,26 @@ system_prompt = load_system_prompt()
 
 ai_platform = Ollama(model= "mistral")
 
-@app.get('/favicon.ico', include_in_schema=False)
+'''@app.get('/favicon.ico', include_in_schema=False)
 async def favicon():
-    return FileResponse("favicon.ico")
+    return FileResponse("favicon.ico")'''
 
 @app.post("/counseling", response_model=CounselResponse)
 async def clg_rec(request: CounselRequest, user_id: str = Depends(get_user_identifier)):
     apply_rate_limit(user_id)
     dataset_str= ""
     try:
-        data_path = "data/College_data.csv"
+        data_path = "data/Pharma.csv"
         df = pd.read_csv(data_path)
-        dataset_str = df.to_dict(orient="records")
         print(f"dataset loaded {data_path}")
+
+        relevant_clgs = df[df['Stream'].str.lower().isin([interest.lower() for interest in request.interests])]
+        if len(relevant_clgs)>20:
+            relevant_clgs = relevant_clgs.head(20)
+            dataset_str = relevant_clgs.to_string()
     except Exception as e:
         print(e)
+
 
     prompt_text=(
         f"College Dataset: \n\n{dataset_str}\n\n"
@@ -48,10 +53,9 @@ async def clg_rec(request: CounselRequest, user_id: str = Depends(get_user_ident
         f"Provide a list of recommended colleges based on this info"
         f"for each recommended college, justify why it is a good fit "
     )
-    full_prompt = f"{system_prompt}\n\n{prompt_text}"
-    response= ai_platform.chat(full_prompt)
+    recommend= ai_platform.chat(prompt_text)
 
-    return CounselResponse(recommendation=response)
+    return CounselResponse(recommendation=recommend)
 
 @app.get("/")
 async def root():
