@@ -4,7 +4,7 @@ from fastapi.responses import FileResponse
 import pandas as pd
 from schemas import CounselRequest
 from schemas import CounselResponse
-from ai.ollama import Ollama
+from ai.ollamas import Ollama
 from auth.dependencies import get_user_identifier
 from auth.throttling import apply_rate_limit
 

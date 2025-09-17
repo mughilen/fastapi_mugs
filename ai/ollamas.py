@@ -11,11 +11,11 @@ class Ollama(AIPlatform):
     def chat(self, prompt: str) -> str:
         try:
             logging.info(f"Prompt content: {prompt}")
-            messages = [
+            '''messages = [
                 {"role": "user", "content": prompt}
-            ]
+            ]'''
 
-            response_data = self.client.chat(model=self.model, messages=messages, stream=False)
+            response_data = self.client.generate(model=self.model, prompt = prompt)
             logging.info("Got response from Ollama")
 
             return response_data.get("message", {}).get("content", "Error: No response content")
